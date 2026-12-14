@@ -1,60 +1,65 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gift Radar — фильтры подарков</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<title>Gift Radar</title>
 <style>
-:root{color-scheme:dark;--bg:#101218;--panel:#1b1f29;--panel2:#252b38;--text:#f7f8fb;--muted:#a3adbf;--accent:#7c8dff;--line:#343b4a}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#252b43 0,#101218 48%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding:18px 16px 28px}
-header{display:flex;align-items:center;gap:12px;margin:4px 0 20px}.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,#7c8dff,#9a5cff);display:grid;place-items:center;font-size:25px;box-shadow:0 8px 25px #6c70ff44}
-h1{font-size:22px;margin:0;font-weight:800;letter-spacing:-.4px}header p{margin:3px 0 0;color:var(--muted);font-size:12px}
-.card{background:linear-gradient(180deg,#202532ee,#191d26ee);border:1px solid #343b4b;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 10px 24px #0002}
-.section-title{display:flex;align-items:center;justify-content:space-between;font-weight:700;margin-bottom:12px}.hint{font-size:12px;color:var(--muted);font-weight:400}
-.gifts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.gift{border:1px solid var(--line);background:#161a22;border-radius:14px;padding:10px;text-align:left;color:var(--text);cursor:pointer}
-.gift.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:#242941}
-.gift img{width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:10px;background:linear-gradient(135deg,#2c3243,#191d27);display:block;margin-bottom:8px}
-.gift b{font-size:13px;display:block}.gift small{font-size:11px;color:var(--muted)}
-label{display:block;color:var(--muted);font-size:12px;margin:14px 0 7px}
-input,select{width:100%;background:#12161e;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:13px;font-size:15px;outline:none}
-input:focus,select:focus{border-color:var(--accent)}
-.attr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.preview{display:flex;align-items:center;gap:12px;background:#151923;border-radius:13px;padding:12px;margin-top:14px}
-.preview-icon{width:58px;height:58px;border-radius:12px;background:linear-gradient(135deg,#353c58,#22283a);display:grid;place-items:center;font-size:30px}
-.preview strong{display:block}.preview span{font-size:12px;color:var(--muted)}
-.save{width:100%;border:0;border-radius:14px;padding:16px;background:linear-gradient(90deg,#7086ff,#9b65ff);color:white;font-size:16px;font-weight:800;margin-top:8px;box-shadow:0 8px 24px #7770ff30}
-.foot{font-size:11px;text-align:center;color:#8e98aa;margin:12px 0}
+:root{--bg:#0b0d14;--panel:#141824;--panel2:#1b2130;--line:#2a3244;--text:#f4f6fb;--muted:#929bb0;--accent:#8b7bff;--accent2:#ba70ff;--green:#57d6a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#202039 0,#0b0d14 48%);color:var(--text);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 34px}.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}.logo{width:45px;height:45px;border-radius:15px;background:linear-gradient(135deg,#8274ff,#c56cff);display:grid;place-items:center;font-size:23px;box-shadow:0 8px 25px #8b7bff35}.title{font-size:23px;font-weight:800;letter-spacing:-.5px}.subtitle{font-size:12px;color:var(--muted);margin-top:2px}.pill{margin-left:auto;border:1px solid #3c365c;background:#211e37;color:#c9c1ff;border-radius:20px;padding:6px 10px;font-size:11px}
+.section{background:linear-gradient(180deg,#171c29,#121621);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 12px 35px #0002}.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.head h2{font-size:15px;margin:0;font-weight:750}.hint{font-size:11px;color:var(--muted)}
+.search{width:100%;border:1px solid var(--line);background:#0d111b;color:var(--text);border-radius:12px;padding:12px 14px;outline:none;font-size:14px}.search:focus,.field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #8b7bff20}
+.collections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.collection{border:1px solid var(--line);border-radius:14px;background:#101521;padding:11px 9px;text-align:left;cursor:pointer;min-height:108px;transition:.15s;color:var(--text)}.collection:hover{transform:translateY(-2px);border-color:#5b527f}.collection.active{border-color:var(--accent);background:linear-gradient(145deg,#282442,#171a28);box-shadow:0 0 0 1px #8b7bff35 inset}.art{height:55px;display:grid;place-items:center;font-size:30px;margin-bottom:6px;background:radial-gradient(circle,#51466f55,transparent 70%);border-radius:10px}.cname{font-size:12px;font-weight:700}.cdesc{font-size:10px;color:var(--muted);margin-top:2px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field label{display:block;color:var(--muted);font-size:11px;margin:0 0 6px 2px}.field input,.field select{width:100%;background:#0d111b;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:11px 12px;outline:none;font-size:13px}.field select{appearance:auto}.full{grid-column:1/-1}
+.summary{display:flex;gap:12px;align-items:center;border:1px solid #34304e;background:#1a1b2b;border-radius:13px;padding:12px;margin-top:13px}.sumicon{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#3b3658,#24283b);display:grid;place-items:center;font-size:21px}.sumtitle{font-size:13px;font-weight:700}.sumdesc{font-size:11px;color:var(--muted);margin-top:2px}.clear{border:0;background:transparent;color:#aaa5d8;font-size:11px;cursor:pointer}
+.save{width:100%;border:0;border-radius:14px;padding:15px 16px;font-weight:800;font-size:15px;color:white;background:linear-gradient(100deg,#756bff,#ad68fa);box-shadow:0 9px 24px #8b7bff30;cursor:pointer;margin-top:4px}.save:active{transform:scale(.99)}.note{text-align:center;color:var(--muted);font-size:10px;margin:10px 0 0}.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#252b3b;border:1px solid #444d63;padding:12px 16px;border-radius:12px;box-shadow:0 12px 35px #0008;display:none;font-size:13px;max-width:90%;text-align:center}
+@media(max-width:520px){.wrap{padding:14px 11px 26px}.section{padding:13px}.collections{grid-template-columns:repeat(2,minmax(0,1fr))}.fields{grid-template-columns:1fr}.full{grid-column:auto}.title{font-size:21px}}
 </style>
 </head>
 <body>
-<header><div class="logo">🎁</div><div><h1>Gift Radar</h1><p>Фильтр новых апгрейдов</p></div></header>
-<div class="card">
- <div class="section-title">🎁 Выбери подарок <span class="hint">нажми на карточку</span></div>
- <div class="gifts">
-  <button class="gift selected" data-gift="Precious Peach" onclick="pickGift(this)"><img src="https://placehold.co/240x240/34314b/ffffff?text=Peach" alt="Precious Peach"><b>Precious Peach</b><small>Коллекция подарка</small></button>
-  <button class="gift" data-gift="Plush Pepe" onclick="pickGift(this)"><img src="https://placehold.co/240x240/253c3c/ffffff?text=Pepe" alt="Plush Pepe"><b>Plush Pepe</b><small>Коллекция подарка</small></button>
-  <button class="gift" data-gift="Durov's Cap" onclick="pickGift(this)"><img src="https://placehold.co/240x240/3b3449/ffffff?text=Cap" alt="Durov's Cap"><b>Durov's Cap</b><small>Коллекция подарка</small></button>
-  <button class="gift" data-gift="Custom" onclick="pickGift(this)"><img src="https://placehold.co/240x240/293548/ffffff?text=Other" alt="Другой подарок"><b>Другой подарок</b><small>Ввести вручную</small></button>
- </div>
- <label>Название подарка / коллекции</label><input id="collection" value="Precious Peach" placeholder="Например, Precious Peach">
+<div class="wrap">
+<header class="top"><div class="logo">🎁</div><div><div class="title">Gift Radar</div><div class="subtitle">Настрой фильтр и следи за подарками</div></div><div class="pill">FILTER BUILDER</div></header>
+<section class="section">
+<div class="head"><h2>① Коллекция</h2><span class="hint">Выбери тип подарка</span></div>
+<input class="search" id="search" placeholder="🔎  Найти коллекцию..." autocomplete="off">
+<div class="collections" id="collections">
+<button class="collection active" data-value="Durov's Cap"><div class="art">🧢</div><div class="cname">Durov's Cap</div><div class="cdesc">Коллекционный подарок</div></button>
+<button class="collection" data-value="Precious Peach"><div class="art">🍑</div><div class="cname">Precious Peach</div><div class="cdesc">Коллекционный подарок</div></button>
+<button class="collection" data-value="Plush Pepe"><div class="art">🐸</div><div class="cname">Plush Pepe</div><div class="cdesc">Коллекционный подарок</div></button>
+<button class="collection" data-value="Toy Bear"><div class="art">🧸</div><div class="cname">Toy Bear</div><div class="cdesc">Коллекционный подарок</div></button>
+<button class="collection" data-value="Heart Locket"><div class="art">💗</div><div class="cname">Heart Locket</div><div class="cdesc">Коллекционный подарок</div></button>
+<button class="collection" data-value="Other"><div class="art">✨</div><div class="cname">Другой подарок</div><div class="cdesc">Ввести название вручную</div></button>
 </div>
-<div class="card">
- <div class="section-title">🧩 Атрибуты <span class="hint">необязательно</span></div>
- <div class="attr">
-  <div><label>Модель</label><input id="model" placeholder="Любая модель"></div>
-  <div><label>Фон</label><input id="backdrop" placeholder="Любой фон"></div>
- </div>
- <label>Символ</label><input id="symbol" placeholder="Любой символ (необязательно)">
- <div class="preview"><div class="preview-icon">✨</div><div><strong id="previewName">Precious Peach</strong><span id="previewAttrs">Любая модель · Любой фон</span></div></div>
+<div class="field full" id="otherWrap" style="display:none;margin-top:12px"><label>Название коллекции</label><input id="other" placeholder="Например, Star Notepad"></div>
+</section>
+<section class="section">
+<div class="head"><h2>② Атрибуты</h2><span class="hint">Можно оставить пустыми</span></div>
+<div class="fields">
+<div class="field"><label>Модель</label><input id="model" placeholder="Любая модель"></div>
+<div class="field"><label>Фон</label><input id="backdrop" placeholder="Любой фон"></div>
+<div class="field full"><label>Символ</label><input id="symbol" placeholder="Любой символ"></div>
+<div class="field full"><label>Номер / редкость (необязательно)</label><input id="number" placeholder="Например, #120 или редкий"></div>
 </div>
-<button class="save" onclick="saveFilter()">💾 Сохранить фильтр</button>
-<p class="foot">Сохраняется в твоём Telegram-боте · Gift Radar</p>
+<div class="summary"><div class="sumicon" id="sumicon">🧢</div><div><div class="sumtitle" id="sumtitle">Durov's Cap</div><div class="sumdesc" id="sumdesc">Любая модель · Любой фон · Любой символ</div></div><button class="clear" id="clear">Сбросить</button></div>
+</section>
+<button class="save" id="save">💾　Сохранить фильтр</button>
+<p class="note">Фильтр отправится в ваш Telegram-бот · Gift Radar</p>
+</div><div class="toast" id="toast"></div>
 <script>
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
-function pickGift(el){document.querySelectorAll('.gift').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');if(el.dataset.gift!=='Custom')document.getElementById('collection').value=el.dataset.gift;else document.getElementById('collection').value='';refresh()}
-function refresh(){let c=document.getElementById('collection').value||'Подарок не выбран',m=document.getElementById('model').value||'Любая модель',b=document.getElementById('backdrop').value||'Любой фон';document.getElementById('previewName').textContent=c;document.getElementById('previewAttrs').textContent=m+' · '+b}
-['collection','model','backdrop'].forEach(id=>document.getElementById(id).addEventListener('input',refresh));
-function saveFilter(){let collection=document.getElementById('collection').value.trim(),model=document.getElementById('model').value.trim()||'Любой',backdrop=document.getElementById('backdrop').value.trim()||'Любой',symbol=document.getElementById('symbol').value.trim()||'Любой';if(!collection){alert('Выбери подарок или введи название');return}if(!tg){alert('Открой Mini App через Telegram');return}tg.sendData(JSON.stringify({collection,model,backdrop,symbol}))}
+let selected="Durov's Cap";
+const icons={"Durov's Cap":"🧢","Precious Peach":"🍑","Plush Pepe":"🐸","Toy Bear":"🧸","Heart Locket":"💗","Other":"✨"};
+const buttons=[...document.querySelectorAll(".collection")];
+function current(){return selected==="Other"?(document.getElementById("other").value.trim()||"Другой подарок"):selected}
+function update(){document.getElementById("otherWrap").style.display=selected==="Other"?"block":"none";document.getElementById("sumtitle").textContent=current();document.getElementById("sumicon").textContent=icons[selected]||"🎁";let vals=[document.getElementById("model").value.trim()||"Любая модель",document.getElementById("backdrop").value.trim()||"Любой фон",document.getElementById("symbol").value.trim()||"Любой символ"];document.getElementById("sumdesc").textContent=vals.join(" · ")}
+buttons.forEach(b=>b.onclick=()=>{selected=b.dataset.value;buttons.forEach(x=>x.classList.toggle("active",x===b));update()});
+document.getElementById("search").addEventListener("input",e=>{let q=e.target.value.toLowerCase();buttons.forEach(b=>b.style.display=b.dataset.value.toLowerCase().includes(q)?"":"none")});
+["other","model","backdrop","symbol","number"].forEach(id=>document.getElementById(id).addEventListener("input",update));
+document.getElementById("clear").onclick=()=>{selected="Durov's Cap";buttons.forEach(b=>b.classList.toggle("active",b.dataset.value===selected));["other","model","backdrop","symbol","number","search"].forEach(id=>document.getElementById(id).value="");update()};
+function toast(t){let x=document.getElementById("toast");x.textContent=t;x.style.display="block";setTimeout(()=>x.style.display="none",2600)}
+document.getElementById("save").onclick=()=>{let data={collection:current(),model:document.getElementById("model").value.trim(),backdrop:document.getElementById("backdrop").value.trim(),symbol:document.getElementById("symbol").value.trim(),number:document.getElementById("number").value.trim()};if(tg){tg.sendData(JSON.stringify(data));toast("Фильтр отправлен боту!")}else{localStorage.setItem("giftRadarFilter",JSON.stringify(data));toast("Макет: фильтр сохранён в браузере. Для Telegram нужно подключить бота.")}};
+update();
 </script>
 </body></html>
