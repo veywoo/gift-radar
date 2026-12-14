@@ -1,6 +1,27 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gift Radar — Collectibles Intelligence</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://telegram.org/js/telegram-web-app.js">
+function showPage(page,el){
+ document.querySelectorAll('.navitem').forEach(x=>x.classList.toggle('active',x===el));
+ document.getElementById('favoritesPage').style.display=page==='favorites'?'block':'none';
+ document.getElementById('catalogPage').style.display=page==='catalog'?'block':'none';
+ document.getElementById('settingsPage').style.display=page==='settings'?'block':'none';
+ if(page==='favorites')renderSaved();
+ if(page==='catalog'||page==='favorites'||page==='settings')window.scrollTo({top:0,behavior:'smooth'});
+}
+function saveCurrentFilter(){
+ let name=prompt('Название фильтра:',document.getElementById('collection').value||document.getElementById('backdrop').value||'Мой фильтр');
+ if(!name)return;
+ let item={name,collection:document.getElementById('collection').value,model:document.getElementById('model').value,backdrop:document.getElementById('backdrop').value,symbol:document.getElementById('symbol').value};
+ let saved=JSON.parse(localStorage.getItem('giftRadarSaved')||'[]');saved.push(item);localStorage.setItem('giftRadarSaved',JSON.stringify(saved));toast('Фильтр «'+name+'» сохранён');
+}
+function renderSaved(){
+ let saved=JSON.parse(localStorage.getItem('giftRadarSaved')||'[]'),box=document.getElementById('savedFilters');
+ if(!saved.length){box.className='empty';box.textContent='Пока нет сохранённых фильтров. Создай фильтр на главной и сохрани его здесь.';return}
+ box.className='';box.innerHTML='';
+ saved.forEach((f,i)=>{let card=document.createElement('div');card.className='result';card.innerHTML='<div class="resultmain"><div class="resulttitle"></div><div class="attrs"></div></div><button class="profile">Изменить</button><button class="profile">Удалить</button>';card.querySelector('.resulttitle').textContent=f.name;card.querySelector('.attrs').textContent=[f.collection,f.model,f.backdrop,f.symbol].filter(Boolean).join(' · ')||'Все параметры';let buttons=card.querySelectorAll('button');buttons[0].onclick=()=>{document.getElementById('collection').value=f.collection;document.getElementById('model').value=f.model;document.getElementById('backdrop').value=f.backdrop;document.getElementById('symbol').value=f.symbol;openFilters()};buttons[1].onclick=()=>{saved.splice(i,1);localStorage.setItem('giftRadarSaved',JSON.stringify(saved));renderSaved()};box.appendChild(card)});
+}
+</script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{--bg:#090a0d;--panel:#111318;--panel2:#171a20;--line:#282b33;--text:#f2f0eb;--muted:#858994;--gold:#c7a978;--gold2:#e7d2a8;--violet:#9b8cff}
@@ -40,4 +61,25 @@ function apply(){let q=['collection','model','backdrop','symbol','owner'].map(id
 function reset(){['collection','model','backdrop','symbol','owner','q'].forEach(id=>document.getElementById(id).value='');type='all';document.getElementById('kind').value='all';filter();toast('Фильтры сброшены')}
 function go(el,id){document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===el));document.getElementById(id).scrollIntoView({behavior:'smooth'})}
 function toast(t){let x=document.getElementById('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2300)}
+
+function showPage(page,el){
+ document.querySelectorAll('.navitem').forEach(x=>x.classList.toggle('active',x===el));
+ document.getElementById('favoritesPage').style.display=page==='favorites'?'block':'none';
+ document.getElementById('catalogPage').style.display=page==='catalog'?'block':'none';
+ document.getElementById('settingsPage').style.display=page==='settings'?'block':'none';
+ if(page==='favorites')renderSaved();
+ if(page==='catalog'||page==='favorites'||page==='settings')window.scrollTo({top:0,behavior:'smooth'});
+}
+function saveCurrentFilter(){
+ let name=prompt('Название фильтра:',document.getElementById('collection').value||document.getElementById('backdrop').value||'Мой фильтр');
+ if(!name)return;
+ let item={name,collection:document.getElementById('collection').value,model:document.getElementById('model').value,backdrop:document.getElementById('backdrop').value,symbol:document.getElementById('symbol').value};
+ let saved=JSON.parse(localStorage.getItem('giftRadarSaved')||'[]');saved.push(item);localStorage.setItem('giftRadarSaved',JSON.stringify(saved));toast('Фильтр «'+name+'» сохранён');
+}
+function renderSaved(){
+ let saved=JSON.parse(localStorage.getItem('giftRadarSaved')||'[]'),box=document.getElementById('savedFilters');
+ if(!saved.length){box.className='empty';box.textContent='Пока нет сохранённых фильтров. Создай фильтр на главной и сохрани его здесь.';return}
+ box.className='';box.innerHTML='';
+ saved.forEach((f,i)=>{let card=document.createElement('div');card.className='result';card.innerHTML='<div class="resultmain"><div class="resulttitle"></div><div class="attrs"></div></div><button class="profile">Изменить</button><button class="profile">Удалить</button>';card.querySelector('.resulttitle').textContent=f.name;card.querySelector('.attrs').textContent=[f.collection,f.model,f.backdrop,f.symbol].filter(Boolean).join(' · ')||'Все параметры';let buttons=card.querySelectorAll('button');buttons[0].onclick=()=>{document.getElementById('collection').value=f.collection;document.getElementById('model').value=f.model;document.getElementById('backdrop').value=f.backdrop;document.getElementById('symbol').value=f.symbol;openFilters()};buttons[1].onclick=()=>{saved.splice(i,1);localStorage.setItem('giftRadarSaved',JSON.stringify(saved));renderSaved()};box.appendChild(card)});
+}
 </script></body></html>
