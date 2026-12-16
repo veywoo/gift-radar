@@ -1,0 +1,38 @@
+name: Collect Telegram gift upgrades
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gift-upgrade-collector
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install parser
+        run: python -m pip install requests beautifulsoup4
+      - name: Collect latest public upgrades
+        run: python scripts/collect_upgrades.py
+      - name: Commit feed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/upgrades.json
+          if git diff --cached --quiet; then
+            echo "No feed changes"
+          else
+            git commit -m "Update recent Telegram gift upgrades feed"
+            git push
+          fi
