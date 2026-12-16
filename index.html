@@ -120,6 +120,7 @@ function renderSaved(){const all=getSaved(),box=document.getElementById('savedLi
 let liveUpgradeEvents=[];
 let liveFeedLoaded=false;
 let feedConnected=false;
+let feedStatusNote='';
 function eventDate(v){const d=new Date(v||Date.now());return Number.isNaN(d.getTime())?'Время неизвестно':d.toLocaleString('ru-RU')}
 function renderCatalog(){
   const q=(document.getElementById('catalogSearch')?.value||'').toLowerCase().trim();
@@ -129,7 +130,7 @@ function renderCatalog(){
   if(sort==='name')list.sort((a,b)=>String(a.gift||'').localeCompare(String(b.gift||'')));
   else list.sort((a,b)=>new Date(b.observed_at)-new Date(a.observed_at));
   box.innerHTML='';
-  if(!list.length){box.innerHTML='<div class="empty">'+(liveFeedLoaded?'За последние 36 часов в собранной истории пока нет событий.':'Не удалось загрузить ленту. Попробуй обновить страницу позже.')+'</div>';return}
+  if(!list.length){box.innerHTML='<div class="empty">'+(feedStatusNote?'Сборщик пока не получает данные от источника.':'За последние 36 часов в собранной истории пока нет событий.')+'</div>';return}
   list.forEach(e=>{
     const card=document.createElement('article');card.className='gift-card';
     card.innerHTML='<div class="visual"><span class="gift-badge">UPGRADE</span><div class="emoji">🎁</div><span class="serial"></span></div><div class="giftinfo"><div class="giftname"><span class="event-gift"></span><span class="rarity">REAL EVENT</span></div><div class="attrs event-attrs"></div><div class="ownerrow"><div class="avatar">↗</div><span class="owner event-owner"></span><span class="event-date" style="margin-left:auto"></span></div><div class="event-source" style="margin-top:9px;font-size:11px;color:#8f95a4">Обнаружен Gift Radar</div></div>';
@@ -154,9 +155,9 @@ async function loadCollectedUpgrades(){
     const data=await response.json();
     const cutoff=Date.now()-36*60*60*1000;
     liveUpgradeEvents=(data.events||[]).filter(e=>new Date(e.observed_at).getTime()>=cutoff);
-    liveFeedLoaded=true;feedConnected=true;
+    liveFeedLoaded=true;feedStatusNote=data.status_note||'';feedConnected=!feedStatusNote;
     const count=document.getElementById('feedCount');if(count)count.textContent='Апгрейды за 36 часов · '+liveUpgradeEvents.length;
-    if(status)status.textContent='Обновлено: '+eventDate(data.updated_at)+' · API-сборщик пока не активирован';
+    if(status)status.textContent=feedStatusNote||('Обновлено: '+eventDate(data.updated_at)+' · сборщик активен');
     renderCatalog();
   }catch(err){
     liveFeedLoaded=false;feedConnected=false;
