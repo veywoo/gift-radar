@@ -32,7 +32,7 @@ def get(o,*names,default=None):
         v=getattr(o,n,None) if o is not None else None
         if v is not None: return v
     return default
-def clean(v): return re.sub(r"\\s+"," ",str(v or "")).strip()
+def clean(v): return re.sub(r"\s+"," ",str(v or "")).strip()
 
 def init_db():
     with db() as c:
@@ -85,11 +85,9 @@ async def handle_message(m):
         raw=get(gift,"id")
         try: num=int(raw) if raw is not None else None
         except (ValueError,TypeError): num=None
-    sender=None
-    try:
-        if get(m,"sender_id"): sender=await client.get_entity(m.sender_id)
-    except Exception as e: log.info("Actor resolution failed: %s",e)
-    username,display=await identity(sender)
+    # Telegram's upgrade action does not identify the user who paid for/performed the upgrade.
+    # Do not infer the upgrader from the service-message sender or original gift sender.
+    username,display=None,None
     chat_entity=None
     try:
         if get(m,"peer_id"): chat_entity=await client.get_entity(m.peer_id)
@@ -103,7 +101,7 @@ async def handle_message(m):
       "details":details,"upgrader":username,"upgrader_name":display,"chat":chat,"chat_id":chat_id,
       "observed_at":stamp,"source_message_id":get(m,"id"),
       "actor_source":"not_exposed_by_upgrade_action"})
-    log.info("Recorded upgrade %s #%s actor=%s",title,num,username or display or "unknown")
+    log.info("Recorded upgrade %s #%s; upgrader identity is not exposed by this action",title,num)
 
 async def selected_dialogs():
     if WATCH_DIALOGS:
