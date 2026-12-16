@@ -2,6 +2,7 @@
   "updated_at": null,
   "window_hours": 36,
   "source": "ChatCrawler public live upgrades feed",
-  "coverage_note": "Collector has not completed its first successful run yet.",
+  "status_note": "ChatCrawler returned HTTP 403 to the GitHub Actions collector. The public website feed is visible in a browser, but automated server access requires the official ChatCrawler API and a key.",
+  "coverage_note": "No events have been collected yet.",
   "events": []
 }
