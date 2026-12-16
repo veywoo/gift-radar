@@ -73,7 +73,13 @@ body{background-color:#090d20;background-image:radial-gradient(1.5px 1.5px at 8%
 <button class="apply" onclick="applyFilters()">Применить фильтры</button><button class="save-link" onclick="saveCurrentFilter()">＋ Сохранить этот фильтр</button><button class="reset" onclick="resetFilters()">Сбросить параметры</button></aside>
 <div class="overview-info"><div class="info-card"><div class="bigicon">✦</div><h3>Твои фильтры — в одном месте</h3><p>Сохраняй комбинации коллекций и атрибутов, давай им свои названия и возвращайся к ним в любой момент.</p><button class="inline-link" onclick="showPage('favorites')">Перейти в избранное →</button></div><div class="info-card"><div class="bigicon">◈</div><h3>Каталог находок</h3><p>Отдельная лента демонстрационных карточек с коллекцией, атрибутами, номером подарка и ссылкой на профиль владельца.</p><button class="inline-link" onclick="showPage('catalog')">Открыть каталог →</button></div><div class="note">Живая лента see.tg подключается автоматически. Здесь отображаются реальные события улучшения подарков до NFT; для гостевого доступа имена и ID профилей могут быть скрыты.</div></div></div></section>
 <section class="page" id="page-favorites"><div class="page-intro"><h1>Избранное</h1><p>Твои сохранённые поисковые фильтры. Их можно переименовывать, редактировать и удалять.</p></div><div class="section-head"><div><h2>Мои фильтры</h2><p id="favoriteCount">0 сохранено</p></div><span class="micro">LOCAL SAVED</span></div><div class="saved-list" id="savedList"></div></section>
-<section class="page" id="page-catalog"><div class="page-intro"><h1>Недавно улучшенные</h1><p>Глобальная лента реальных Telegram-подарков, которые только что стали коллекционными NFT.</p></div><div class="note" id="feedStatus" style="margin-bottom:14px">Подключаемся к see.tg…</div><div class="micro" style="margin:8px 2px 0;color:#aab5df">Источник событий: <a href="https://see.tg" target="_blank" rel="noopener" style="color:#c9caff">see.tg</a> · события показываются только во время активного подключения и не архивируются.</div><div class="toolbar"><div class="search"><span>⌕</span><input id="catalogSearch" placeholder="Поиск по коллекции, атрибутам или владельцу…" oninput="renderCatalog()"></div><select class="sort" id="catalogSort" onchange="renderCatalog()"><option value="new">Сначала новые</option><option value="rare">Сначала редкие</option><option value="name">По коллекции</option></select></div><div class="cards" id="catalogCards"></div><div class="note">Источник событий: see.tg Public API · WebSocket. Подключение гостевое: события доступны без токена, но имена и идентификаторы профилей могут быть замаскированы. При отключении сайта события не накапливаются на нашем сервере.</div></section>
+<section class="page" id="page-catalog"><div class="page-intro"><h1>Недавно улучшенные</h1><p>Глобальная лента реальных Telegram-подарков, которые только что стали коллекционными NFT.</p></div><div class="note" id="feedStatus" style="margin-bottom:14px">Ожидает подключения к see.tg…</div>
+<div class="panel" style="margin-bottom:14px;padding:14px 16px">
+  <div style="font-weight:700;margin-bottom:6px">Подключение с отображением профилей</div>
+  <div class="micro" style="margin-bottom:10px">Гостевой режим скрывает часть данных владельца. Вставь API-токен see.tg, чтобы источник мог отдавать доступные публичные ID и имена. Токен хранится только до закрытия вкладки.</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="seeToken" type="password" autocomplete="off" placeholder="Токен see.tg: id:secret" style="flex:1;min-width:220px;padding:12px;border-radius:10px;border:1px solid #46558c;background:#11182d;color:#fff"><button class="apply" style="width:auto;margin:0;padding:10px 18px" onclick="connectWithToken()">Подключить</button><button class="reset" style="width:auto;margin:0" onclick="connectGuest()">Гостевой режим</button></div>
+  <div class="micro" style="margin-top:8px">Получение токена: <a href="https://kartoshka.free/" target="_blank" rel="noopener" style="color:#c9caff">документация see.tg</a> → Mini App see.tg → Полезное → API. Не отправляй токен никому.</div>
+</div><div class="toolbar"><div class="search"><span>⌕</span><input id="catalogSearch" placeholder="Поиск по коллекции, атрибутам или владельцу…" oninput="renderCatalog()"></div><select class="sort" id="catalogSort" onchange="renderCatalog()"><option value="new">Сначала новые</option><option value="rare">Сначала редкие</option><option value="name">По коллекции</option></select></div><div class="cards" id="catalogCards"></div><div class="note">Источник событий: see.tg Public API · WebSocket. Подключение гостевое: события доступны без токена, но имена и идентификаторы профилей могут быть замаскированы. При отключении сайта события не накапливаются на нашем сервере.</div></section>
 <section class="page" id="page-settings"><div class="page-intro"><h1>Настройки</h1><p>Параметры интерфейса и информация о текущей версии.</p></div><div class="settings-grid"><div class="setting"><h3>Вид интерфейса</h3><p>Тёмная тема с графитовой основой и золотыми акцентами.</p></div><div class="setting"><h3>Хранение фильтров</h3><p>Сохранённые фильтры пока хранятся в браузере на этом устройстве.</p></div><div class="setting"><h3>Подключение Telegram</h3><p id="tgStatus">Открыто вне Telegram Web App.</p></div><div class="setting"><h3>Версия</h3><p>Gift Radar · UI Preview 2.0</p></div></div><div class="note">Реальная синхронизация между устройствами и источник обновлений будут подключаться отдельно. Данные каталога: thanks to @GiftChangesAPI for this API.</div></section>
 </div>
 <div class="bottom"><nav class="nav"><button class="active" data-page="overview" onclick="showPage('overview')"><span>⌂</span>Обзор</button><button data-page="favorites" onclick="showPage('favorites')"><span>▤</span>Избранное</button><button data-page="catalog" onclick="showPage('catalog')"><span>✦</span>Каталог</button><button data-page="settings" onclick="showPage('settings')"><span>⚙</span>Настройки</button></nav></div><div class="toast" id="toast"></div>
@@ -116,7 +122,7 @@ function confirmSave(){const name=document.getElementById('filterName').value.tr
 function renderSaved(){const all=getSaved(),box=document.getElementById('savedList');document.getElementById('favoriteCount').textContent=all.length+' сохранено';box.innerHTML='';if(!all.length){box.innerHTML='<div class="empty">Пока нет сохранённых фильтров.<br>Создай фильтр на вкладке «Обзор» и нажми «Сохранить этот фильтр».</div>';return}all.forEach((f,i)=>{const attrs=[f.collection,f.model,f.backdrop,f.symbol].filter(Boolean).join(' · ')||'Все параметры';const card=document.createElement('div');card.className='saved-card';card.innerHTML=`<div class="saved-icon">✦</div><div class="saved-main"><div class="saved-name"></div><div class="saved-attrs"></div></div><div class="saved-actions"><button class="small-btn" data-action="apply">Применить</button><button class="small-btn" data-action="rename">Переименовать</button><button class="small-btn" data-action="edit">Изменить</button><button class="small-btn danger" data-action="delete">Удалить</button></div>`;card.querySelector('.saved-name').textContent=f.name;card.querySelector('.saved-attrs').textContent=attrs;card.querySelector('[data-action=apply]').onclick=()=>{setFilterState(f);showPage('overview');toast('Фильтр загружен')};card.querySelector('[data-action=edit]').onclick=()=>{currentEditingSavedIndex=i;setFilterState(f);showPage('overview');toast('Измени параметры и нажми «Сохранить этот фильтр»')};card.querySelector('[data-action=rename]').onclick=()=>{editingIndex=i;document.getElementById('nameTitle').textContent='Переименовать фильтр';document.getElementById('filterName').value=f.name;document.getElementById('nameModal').classList.add('show')};card.querySelector('[data-action=delete]').onclick=()=>{if(confirm('Удалить фильтр «'+f.name+'»?')){all.splice(i,1);putSaved(all);renderSaved();toast('Фильтр удалён')}};box.appendChild(card)})}
 let liveUpgradeEvents=[];
 let liveFeedLoaded=false;
-let liveSocket=null, reconnectTimer=null, reconnectDelay=1500, feedConnected=false;
+let liveSocket=null, reconnectTimer=null, reconnectDelay=1500, feedConnected=false, seeApiToken='', feedMode='guest';
 const FEED_SOURCE='see.tg';
 function eventDate(v){const d=new Date(v||Date.now());return Number.isNaN(d.getTime())?'Время неизвестно':d.toLocaleString('ru-RU')}
 function feedStatus(message,kind='info'){
@@ -129,9 +135,13 @@ function persistFeed(){/* Live events are intentionally kept in memory only; no 
 function normalizeUpgradeEvent(msg){
   const e=msg?.event==='new'?msg:(msg?.data?.event==='new'?msg.data:null);
   if(!e)return null;
-  const gift=e.gift||{};
-  const key=String(gift.id??(gift.slug&&gift.num?gift.slug+'-'+gift.num:e.at));
-  return {key,at:e.at||new Date().toISOString(),gift:{id:gift.id,slug:gift.slug,num:gift.num,title:gift.title||gift.name||gift.slug||'Telegram Gift',model:gift.model,backdrop:gift.backdrop,pattern:gift.pattern,owner_name:gift.owner_name,owner_id:gift.owner_id},rawType:'new'};
+  const gift=e.gift||e.data?.gift||{};
+  const owner=gift.owner||e.owner||gift.profile||e.profile||{};
+  const username=owner.username||owner.user_name||gift.owner_username||gift.username||e.username||'';
+  const displayName=owner.name||[owner.first_name,owner.last_name].filter(Boolean).join(' ')||gift.owner_name||gift.ownerName||e.owner_name||e.ownerName||'';
+  const ownerId=owner.id||owner.telegram_id||gift.owner_id||gift.ownerId||e.owner_id||e.ownerId||'';
+  const key=String(gift.id??(gift.slug&&gift.num?gift.slug+'-'+gift.num:e.id??e.at));
+  return {key,at:e.at||e.timestamp||new Date().toISOString(),gift:{id:gift.id,slug:gift.slug,num:gift.num,title:gift.title||gift.name||gift.slug||'Telegram Gift',model:gift.model?.name||gift.model,backdrop:gift.backdrop?.name||gift.backdrop,pattern:gift.pattern?.name||gift.pattern,owner_name:displayName,owner_username:String(username).replace(/^@/,''),owner_id:ownerId,hidden:!!(gift.hidden||owner.hidden||e.hidden)},rawType:'new'};
 }
 function addUpgradeEvent(msg){
   const e=normalizeUpgradeEvent(msg);if(!e)return;
@@ -140,20 +150,29 @@ function addUpgradeEvent(msg){
   const count=document.getElementById('newEventCount');if(count)count.textContent=String(liveUpgradeEvents.length);
 }
 function scheduleReconnect(){if(reconnectTimer)return;feedConnected=false;reconnectTimer=setTimeout(()=>{reconnectTimer=null;connectUpgradeFeed()},reconnectDelay);reconnectDelay=Math.min(Math.round(reconnectDelay*1.7),30000)}
-function connectUpgradeFeed(){
-  if(liveSocket && (liveSocket.readyState===WebSocket.OPEN||liveSocket.readyState===WebSocket.CONNECTING))return;
-  feedStatus('Подключаемся к live-ленте see.tg…');
+function connectWithToken(){
+  const token=document.getElementById('seeToken')?.value.trim();
+  if(!token||!/^\\d+:.+/.test(token)){feedStatus('Введи токен в формате id:secret.','bad');return}
+  seeApiToken=token;feedMode='auth';sessionStorage.setItem('giftRadarSeeToken',token);
+  liveUpgradeEvents=[];renderCatalog();connectUpgradeFeed(true);
+}
+function connectGuest(){seeApiToken='';feedMode='guest';sessionStorage.removeItem('giftRadarSeeToken');liveUpgradeEvents=[];renderCatalog();connectUpgradeFeed(true)}
+function connectUpgradeFeed(force=false){
+  if(liveSocket && (liveSocket.readyState===WebSocket.OPEN||liveSocket.readyState===WebSocket.CONNECTING)){if(!force)return;try{liveSocket.close()}catch{}}
+  clearTimeout(reconnectTimer);reconnectTimer=null;
+  feedStatus(feedMode==='auth'?'Подключаемся к see.tg с авторизацией…':'Подключаемся к гостевой live-ленте see.tg…');
   try{liveSocket=new WebSocket('wss://live.see.tg/v1/ws')}catch(err){feedStatus('Не удалось создать WebSocket. Повторяем подключение…','bad');scheduleReconnect();return}
   liveSocket.addEventListener('open',()=>{
     feedConnected=true;reconnectDelay=1500;
+    if(feedMode==='auth')liveSocket.send(JSON.stringify({type:'auth',token:seeApiToken}));
     liveSocket.send(JSON.stringify({type:'subscribe',events:['new']}));
-    feedStatus('● LIVE · see.tg · новые апгрейды в реальном времени','ok');
+    feedStatus(feedMode==='auth'?'● LIVE · авторизованный поток see.tg':'● LIVE · гостевой поток see.tg', 'ok');
   });
   liveSocket.addEventListener('message',ev=>{
     let msg;try{msg=JSON.parse(ev.data)}catch{return}
     if(msg.type==='event'&&msg.event==='new')addUpgradeEvent(msg);
     else if(msg.event==='new')addUpgradeEvent(msg);
-    else if(msg.type==='error')feedStatus('Ошибка источника: '+(msg.message||msg.code||'неизвестная ошибка'),'bad');
+    else if(msg.type==='error')feedStatus('Ошибка источника: '+(msg.message||msg.description||msg.code||'неизвестная ошибка'),'bad');
     else if(msg.type==='kind_disabled'&&(msg.events||[]).includes('new'))feedStatus('Источник временно отключил события апгрейдов. Ждём восстановления.','bad');
   });
   liveSocket.addEventListener('close',()=>{feedConnected=false;feedStatus('Соединение прервано. Автоматически переподключаемся…','bad');scheduleReconnect()});
@@ -175,12 +194,18 @@ function renderCatalog(){
     card.innerHTML=`<div class="visual"><span class="gift-badge">JUST UPGRADED</span><div class="emoji">🎁</div><span class="serial">NFT #${safeText(g.num??g.id??'—')}</span></div><div class="giftinfo"><div class="giftname"><span class="event-gift"></span><span class="rarity">REAL EVENT</span></div><div class="attrs event-attrs"></div><div class="ownerrow"><div class="avatar">↗</div><span class="owner event-owner"></span><span class="event-date" style="margin-left:auto"></span></div></div>`;
     card.querySelector('.event-gift').textContent=g.title||g.slug||'Telegram Gift';
     card.querySelector('.event-attrs').textContent=attrs;
-    card.querySelector('.event-owner').textContent=g.owner_name||'Владелец скрыт источником';
+    const ownerEl=card.querySelector('.event-owner');
+    if(g.owner_username){
+      ownerEl.innerHTML='';
+      const link=document.createElement('a');link.href='https://t.me/'+encodeURIComponent(g.owner_username);link.target='_blank';link.rel='noopener';link.textContent='@'+g.owner_username;link.style.color='#d8d5ff';ownerEl.appendChild(link);
+      if(g.owner_name){const name=document.createElement('span');name.textContent=' · '+g.owner_name;ownerEl.appendChild(name)}
+    }else ownerEl.textContent=g.owner_name|| (g.hidden?'Профиль скрыт владельцем':'Username не передан источником');
     card.querySelector('.event-date').textContent=eventDate(e.at);
+    if(g.slug&&g.num){const a=document.createElement('a');a.href='https://t.me/nft/'+encodeURIComponent(g.slug)+'-'+encodeURIComponent(g.num);a.target='_blank';a.rel='noopener';a.textContent='Открыть подарок ↗';a.style.cssText='display:inline-block;margin-top:8px;color:#c9caff;font-size:12px';card.querySelector('.giftinfo').appendChild(a)}
     box.appendChild(card);
   });
 }
-updateSavedMetric();loadUpgradeFeed();
+updateSavedMetric();seeApiToken=sessionStorage.getItem('giftRadarSeeToken')||'';if(seeApiToken){feedMode='auth';const ti=document.getElementById('seeToken');if(ti)ti.value=seeApiToken}loadUpgradeFeed();
 // Subtle falling snow: decorative only, with no interaction blocking.
 (()=>{const canvas=document.getElementById('snow-layer');if(!canvas)return;const ctx=canvas.getContext('2d');let w=0,h=0,flakes=[];const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduced)return;function resize(){const dpr=Math.min(window.devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);flakes=Array.from({length:Math.min(105,Math.floor(w/11))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.2+.6,v:Math.random()*1.05+.35,drift:(Math.random()-.5)*.55,a:Math.random()*.55+.2,phase:Math.random()*6.28}))}function frame(){ctx.clearRect(0,0,w,h);for(const f of flakes){f.phase+=.008;f.y+=f.v;f.x+=f.drift+Math.sin(f.phase)*.25;if(f.y>h+5){f.y=-5;f.x=Math.random()*w}if(f.x>w+5)f.x=-5;if(f.x< -5)f.x=w+5;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fillStyle='rgba(239,244,255,'+f.a+')';ctx.fill()}requestAnimationFrame(frame)}addEventListener('resize',resize,{passive:true});resize();frame()})();
 </script></body></html>
