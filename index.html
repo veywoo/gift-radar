@@ -75,7 +75,7 @@ body{background-color:#090d20;background-image:radial-gradient(1.5px 1.5px at 8%
 <section class="page" id="page-favorites"><div class="page-intro"><h1>Избранное</h1><p>Твои сохранённые поисковые фильтры. Их можно переименовывать, редактировать и удалять.</p></div><div class="section-head"><div><h2>Мои фильтры</h2><p id="favoriteCount">0 сохранено</p></div><span class="micro">LOCAL SAVED</span></div><div class="saved-list" id="savedList"></div></section>
 <section class="page" id="page-catalog">
 <div class="page-intro"><h1>Недавно улучшенные</h1><p>События, собранные собственным Gift Radar Collector из доступных Telegram-диалогов.</p></div>
-<div class="section-head" style="margin:4px 0 12px"><div><h2 id="feedCount">Апгрейды за 36 часов</h2><p id="feedStatus">Ожидается подключение серверного сборщика Gift Radar</p></div></div>
+<div class="section-head" style="margin:4px 0 12px"><div><h2 id="feedCount">Апгрейды за 64 часа</h2><p id="feedStatus">Ожидается подключение серверного сборщика Gift Radar</p></div></div>
 <div class="cards" id="catalogCards"><div class="empty">Серверный сборщик ещё не подключён. После запуска здесь появятся обнаруженные реальные апгрейды.</div></div>
 <div class="note" style="margin-top:16px">Источник: собственный MTProto-сборщик Gift Radar. Он видит только события в диалогах, доступных подключённому Telegram-аккаунту. Telegram не передаёт в этом событии подтверждённый username человека, выполнившего улучшение.</div>
 </section>
@@ -132,7 +132,7 @@ function renderCatalog(){
   if(sort==='name')list.sort((a,b)=>String(a.gift||'').localeCompare(String(b.gift||'')));
   else list.sort((a,b)=>new Date(b.observed_at)-new Date(a.observed_at));
   box.innerHTML='';
-  if(!list.length){box.innerHTML='<div class="empty">'+(feedStatusNote?'Сборщик пока не получает данные от источника.':'За последние 36 часов в собранной истории пока нет событий.')+'</div>';return}
+  if(!list.length){box.innerHTML='<div class="empty">'+(feedStatusNote?'Сборщик пока не получает данные от источника.':'За последние 64 часа в собранной истории пока нет событий.')+'</div>';return}
   list.forEach(e=>{
     const card=document.createElement('article');card.className='gift-card';
     card.innerHTML='<div class="visual"><span class="gift-badge">UPGRADE</span><div class="emoji">🎁</div><span class="serial"></span></div><div class="giftinfo"><div class="giftname"><span class="event-gift"></span><span class="rarity">REAL EVENT</span></div><div class="attrs event-attrs"></div><div class="ownerrow"><div class="avatar">↗</div><span class="owner event-owner"></span><span class="event-date" style="margin-left:auto"></span></div><div class="event-source" style="margin-top:9px;font-size:11px;color:#8f95a4">Обнаружен Gift Radar</div></div>';
@@ -153,14 +153,14 @@ async function loadCollectedUpgrades(){
   const status=document.getElementById('feedStatus');
   try{
     const apiBase=(window.GIFT_RADAR_API_BASE||'').replace(/\/$/,'');
-    const feedUrl=apiBase?apiBase+'/api/upgrades?hours=36':'data/upgrades.json?ts='+Date.now();
+    const feedUrl=apiBase?apiBase+'/api/upgrades?hours=64':'data/upgrades.json?ts='+Date.now();
     const response=await fetch(feedUrl,{cache:'no-store'});
     if(!response.ok)throw new Error('HTTP '+response.status);
     const data=await response.json();
-    const cutoff=Date.now()-36*60*60*1000;
+    const cutoff=Date.now()-64*60*60*1000;
     liveUpgradeEvents=(data.events||[]).filter(e=>new Date(e.observed_at).getTime()>=cutoff);
     liveFeedLoaded=true;feedStatusNote=data.status_note||'';feedConnected=!feedStatusNote;
-    const count=document.getElementById('feedCount');if(count)count.textContent='Апгрейды за 36 часов · '+liveUpgradeEvents.length;
+    const count=document.getElementById('feedCount');if(count)count.textContent='Апгрейды за 64 часа · '+liveUpgradeEvents.length;
     if(status)status.textContent=(feedStatusNote||('Обновлено: '+eventDate(data.updated_at)+' · сборщик активен'))+' · username исполнителя Telegram не раскрывает';
     renderCatalog();
   }catch(err){
