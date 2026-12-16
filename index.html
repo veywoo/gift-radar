@@ -73,12 +73,10 @@ body{background-color:#090d20;background-image:radial-gradient(1.5px 1.5px at 8%
 <button class="apply" onclick="applyFilters()">Применить фильтры</button><button class="save-link" onclick="saveCurrentFilter()">＋ Сохранить этот фильтр</button><button class="reset" onclick="resetFilters()">Сбросить параметры</button></aside>
 <div class="overview-info"><div class="info-card"><div class="bigicon">✦</div><h3>Твои фильтры — в одном месте</h3><p>Сохраняй комбинации коллекций и атрибутов, давай им свои названия и возвращайся к ним в любой момент.</p><button class="inline-link" onclick="showPage('favorites')">Перейти в избранное →</button></div><div class="info-card"><div class="bigicon">◈</div><h3>Каталог находок</h3><p>Отдельная лента демонстрационных карточек с коллекцией, атрибутами, номером подарка и ссылкой на профиль владельца.</p><button class="inline-link" onclick="showPage('catalog')">Открыть каталог →</button></div><div class="note">Живая лента  подключается автоматически. Здесь отображаются реальные события улучшения подарков до NFT; для гостевого доступа имена и ID профилей могут быть скрыты.</div></div></div></section>
 <section class="page" id="page-favorites"><div class="page-intro"><h1>Избранное</h1><p>Твои сохранённые поисковые фильтры. Их можно переименовывать, редактировать и удалять.</p></div><div class="section-head"><div><h2>Мои фильтры</h2><p id="favoriteCount">0 сохранено</p></div><span class="micro">LOCAL SAVED</span></div><div class="saved-list" id="savedList"></div></section>
-<section class="page" id="page-catalog"><div class="page-intro"><h1>Недавно улучшенные</h1><p>Глобальная лента реальных Telegram-подарков, которые только что стали коллекционными NFT.</p></div><div class="note" style="padding:22px;margin:18px 0">
-<b>Источник реальных апгрейдов · ChatCrawler</b>
-<p style="margin:10px 0;color:#c6cbe2">ChatCrawler запрещает встраивание своей страницы в другие сайты. Поэтому лента открывается в отдельной вкладке — так браузер не блокирует её.</p>
-<a href="https://chatcrawler.app/c/gifts" target="_blank" rel="noopener noreferrer" style="display:inline-flex;margin-top:8px;padding:12px 18px;border:1px solid #b69a68;border-radius:10px;color:#f0d9ad;text-decoration:none;background:rgba(182,154,104,.08)">Открыть реальные апгрейды ↗</a>
-</div>
-<div class="note" style="margin:12px 0">Важно: это переход к публичному источнику, а не собственная лента Gift Radar. Структурированный сбор событий за последние 36 часов, поиск по username и история пока не подключены. Карточки без подтверждённых данных не создаются.</div></section>
+<section class="page" id="page-catalog"><div class="page-intro"><h1>Недавно улучшенные</h1><p>Глобальная лента реальных Telegram-подарков, которые только что стали коллекционными NFT.</p></div><div class="section-head" style="margin:18px 0 12px"><div><h2 id="feedCount">Загружаем события…</h2><p id="feedStatus">Источник: ChatCrawler · автоматический сбор каждые 5 минут</p></div><button class="reset" onclick="loadCollectedUpgrades()">Обновить</button></div>
+<div class="toolbar"><div class="search"><span>⌕</span><input id="catalogSearch" placeholder="Поиск по подарку или username…" oninput="renderCatalog()"></div><select class="sort" id="catalogSort" onchange="renderCatalog()"><option value="new">Сначала новые</option><option value="name">По коллекции</option></select></div>
+<div class="cards" id="catalogCards"><div class="empty">Загружаем ленту апгрейдов…</div></div>
+<div class="note" style="margin-top:16px">Время в карточке — момент, когда Gift Radar впервые заметил событие в публичной ленте. Сборщик сохраняет замеченные события за 36 часов. История до включения сборщика и события, которые источник не показывает в своей короткой ленте, автоматически не восстанавливаются.</div></section>
 <section class="page" id="page-settings"><div class="page-intro"><h1>Настройки</h1><p>Параметры интерфейса и информация о текущей версии.</p></div><div class="settings-grid"><div class="setting"><h3>Вид интерфейса</h3><p>Тёмная тема с графитовой основой и золотыми акцентами.</p></div><div class="setting"><h3>Хранение фильтров</h3><p>Сохранённые фильтры пока хранятся в браузере на этом устройстве.</p></div><div class="setting"><h3>Подключение Telegram</h3><p id="tgStatus">Открыто вне Telegram Web App.</p></div><div class="setting"><h3>Версия</h3><p>Gift Radar · UI Preview 2.0</p></div></div><div class="note">Реальная синхронизация между устройствами и источник обновлений будут подключаться отдельно. Данные каталога: thanks to @GiftChangesAPI for this API.</div></section>
 </div>
 <div class="bottom"><nav class="nav"><button class="active" data-page="overview" onclick="showPage('overview')"><span>⌂</span>Обзор</button><button data-page="favorites" onclick="showPage('favorites')"><span>▤</span>Избранное</button><button data-page="catalog" onclick="showPage('catalog')"><span>✦</span>Каталог</button><button data-page="settings" onclick="showPage('settings')"><span>⚙</span>Настройки</button></nav></div><div class="toast" id="toast"></div>
@@ -120,33 +118,51 @@ function closeNameModal(){document.getElementById('nameModal').classList.remove(
 function confirmSave(){const name=document.getElementById('filterName').value.trim();if(!name){toast('Введи название фильтра');return}const all=getSaved();if(editingIndex===null)all.push({name,...filterState()});else all[editingIndex]={...all[editingIndex],name};putSaved(all);closeNameModal();toast(editingIndex===null?'Фильтр сохранён':'Изменения сохранены');editingIndex=null;currentEditingSavedIndex=null;renderSaved()}
 function renderSaved(){const all=getSaved(),box=document.getElementById('savedList');document.getElementById('favoriteCount').textContent=all.length+' сохранено';box.innerHTML='';if(!all.length){box.innerHTML='<div class="empty">Пока нет сохранённых фильтров.<br>Создай фильтр на вкладке «Обзор» и нажми «Сохранить этот фильтр».</div>';return}all.forEach((f,i)=>{const attrs=[f.collection,f.model,f.backdrop,f.symbol].filter(Boolean).join(' · ')||'Все параметры';const card=document.createElement('div');card.className='saved-card';card.innerHTML=`<div class="saved-icon">✦</div><div class="saved-main"><div class="saved-name"></div><div class="saved-attrs"></div></div><div class="saved-actions"><button class="small-btn" data-action="apply">Применить</button><button class="small-btn" data-action="rename">Переименовать</button><button class="small-btn" data-action="edit">Изменить</button><button class="small-btn danger" data-action="delete">Удалить</button></div>`;card.querySelector('.saved-name').textContent=f.name;card.querySelector('.saved-attrs').textContent=attrs;card.querySelector('[data-action=apply]').onclick=()=>{setFilterState(f);showPage('overview');toast('Фильтр загружен')};card.querySelector('[data-action=edit]').onclick=()=>{currentEditingSavedIndex=i;setFilterState(f);showPage('overview');toast('Измени параметры и нажми «Сохранить этот фильтр»')};card.querySelector('[data-action=rename]').onclick=()=>{editingIndex=i;document.getElementById('nameTitle').textContent='Переименовать фильтр';document.getElementById('filterName').value=f.name;document.getElementById('nameModal').classList.add('show')};card.querySelector('[data-action=delete]').onclick=()=>{if(confirm('Удалить фильтр «'+f.name+'»?')){all.splice(i,1);putSaved(all);renderSaved();toast('Фильтр удалён')}};box.appendChild(card)})}
 let liveUpgradeEvents=[];
-let liveFeedLoaded=true;
+let liveFeedLoaded=false;
+let feedConnected=false;
 function eventDate(v){const d=new Date(v||Date.now());return Number.isNaN(d.getTime())?'Время неизвестно':d.toLocaleString('ru-RU')}
 function renderCatalog(){
-  const q=(document.getElementById('catalogSearch')?.value||'').toLowerCase();
+  const q=(document.getElementById('catalogSearch')?.value||'').toLowerCase().trim();
   const box=document.getElementById('catalogCards');if(!box)return;
-  let list=liveUpgradeEvents.filter(e=>{const g=e.gift||{};return [g.title,g.slug,g.num,g.model,g.backdrop,g.pattern,g.owner_name,g.id].join(' ').toLowerCase().includes(q)});
+  let list=liveUpgradeEvents.filter(e=>[e.gift,e.number,e.details,e.upgrader,e.source_text].join(' ').toLowerCase().includes(q));
   const sort=document.getElementById('catalogSort')?.value||'new';
-  if(sort==='name')list.sort((a,b)=>String(a.gift?.title||'').localeCompare(String(b.gift?.title||'')));
-  else list.sort((a,b)=>new Date(b.at)-new Date(a.at));
+  if(sort==='name')list.sort((a,b)=>String(a.gift||'').localeCompare(String(b.gift||'')));
+  else list.sort((a,b)=>new Date(b.observed_at)-new Date(a.observed_at));
   box.innerHTML='';
-  if(!list.length){box.innerHTML='<div class="empty">'+(feedConnected?'Пока не поступало новых апгрейдов. Оставь страницу открытой — новые события появятся автоматически.':(liveFeedLoaded?'Новых событий пока нет. События появляются после подключения; оставь страницу открытой.':'Подключаемся к ленте…'))+'</div>';return}
+  if(!list.length){box.innerHTML='<div class="empty">'+(liveFeedLoaded?'За последние 36 часов в собранной истории пока нет событий.':'Не удалось загрузить ленту. Попробуй обновить страницу позже.')+'</div>';return}
   list.forEach(e=>{
-    const g=e.gift||{};const card=document.createElement('article');card.className='gift-card';
-    const attrs=[g.model&&('Модель: '+g.model),g.backdrop&&('Фон: '+g.backdrop),g.pattern&&('Символ: '+g.pattern)].filter(Boolean).join(' · ')||'Коллекционный подарок Telegram';
-    card.innerHTML=`<div class="visual"><span class="gift-badge">JUST UPGRADED</span><div class="emoji">🎁</div><span class="serial">NFT #${safeText(g.num??g.id??'—')}</span></div><div class="giftinfo"><div class="giftname"><span class="event-gift"></span><span class="rarity">REAL EVENT</span></div><div class="attrs event-attrs"></div><div class="ownerrow"><div class="avatar">↗</div><span class="owner event-owner"></span><span class="event-date" style="margin-left:auto"></span></div></div>`;
-    card.querySelector('.event-gift').textContent=g.title||g.slug||'Telegram Gift';
-    card.querySelector('.event-attrs').textContent=attrs;
-    const ownerEl=card.querySelector('.event-owner');
-    if(g.owner_username){
-      ownerEl.innerHTML='';
-      const link=document.createElement('a');link.href='https://t.me/'+encodeURIComponent(g.owner_username);link.target='_blank';link.rel='noopener';link.textContent='@'+g.owner_username;link.style.color='#d8d5ff';ownerEl.appendChild(link);
-      if(g.owner_name){const name=document.createElement('span');name.textContent=' · '+g.owner_name;ownerEl.appendChild(name)}
-    }else ownerEl.textContent=g.owner_name|| (g.hidden?'Профиль скрыт владельцем':'Username не передан источником');
-    card.querySelector('.event-date').textContent=eventDate(e.at);
-    if(g.slug&&g.num){const a=document.createElement('a');a.href='https://t.me/nft/'+encodeURIComponent(g.slug)+'-'+encodeURIComponent(g.num);a.target='_blank';a.rel='noopener';a.textContent='Открыть подарок ↗';a.style.cssText='display:inline-block;margin-top:8px;color:#c9caff;font-size:12px';card.querySelector('.giftinfo').appendChild(a)}
+    const card=document.createElement('article');card.className='gift-card';
+    card.innerHTML='<div class="visual"><span class="gift-badge">UPGRADE</span><div class="emoji">🎁</div><span class="serial"></span></div><div class="giftinfo"><div class="giftname"><span class="event-gift"></span><span class="rarity">REAL EVENT</span></div><div class="attrs event-attrs"></div><div class="ownerrow"><div class="avatar">↗</div><span class="owner event-owner"></span><span class="event-date" style="margin-left:auto"></span></div><div class="event-source" style="margin-top:9px;font-size:11px;color:#8f95a4">Обнаружен Gift Radar</div></div>';
+    card.querySelector('.serial').textContent='NFT #'+e.number;
+    card.querySelector('.event-gift').textContent=e.gift||'Telegram Gift';
+    card.querySelector('.event-attrs').textContent=e.details||'Коллекционный подарок';
+    const owner=card.querySelector('.event-owner');
+    const actor=String(e.upgrader||'Не указан');
+    if(/^@[A-Za-z0-9_]{5,}$/.test(actor)){
+      const link=document.createElement('a');link.href='https://t.me/'+actor.slice(1);link.target='_blank';link.rel='noopener noreferrer';link.textContent=actor;link.style.color='#d8d5ff';owner.appendChild(link);
+    }else owner.textContent=actor;
+    card.querySelector('.event-date').textContent=eventDate(e.observed_at);
+    const src=document.createElement('a');src.href=e.source_url||'https://chatcrawler.app/c/gifts';src.target='_blank';src.rel='noopener noreferrer';src.textContent='Источник ↗';src.style.cssText='color:#c9caff;font-size:11px';card.querySelector('.event-source').appendChild(src);
     box.appendChild(card);
   });
+}
+async function loadCollectedUpgrades(){
+  const status=document.getElementById('feedStatus');
+  try{
+    const response=await fetch('data/upgrades.json?ts='+Date.now(),{cache:'no-store'});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const data=await response.json();
+    const cutoff=Date.now()-36*60*60*1000;
+    liveUpgradeEvents=(data.events||[]).filter(e=>new Date(e.observed_at).getTime()>=cutoff);
+    liveFeedLoaded=true;feedConnected=true;
+    const count=document.getElementById('feedCount');if(count)count.textContent='Апгрейды за 36 часов · '+liveUpgradeEvents.length;
+    if(status)status.textContent='Обновлено: '+eventDate(data.updated_at)+' · сборщик проверяет источник каждые 5 минут';
+    renderCatalog();
+  }catch(err){
+    liveFeedLoaded=false;feedConnected=false;
+    if(status)status.textContent='Не удалось получить сохранённую ленту: '+err.message;
+    renderCatalog();
+  }
 }
 updateSavedMetric();
 // Subtle falling snow: decorative only, with no interaction blocking.
