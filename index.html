@@ -73,7 +73,7 @@ body{background-color:#090d20;background-image:radial-gradient(1.5px 1.5px at 8%
 <button class="apply" onclick="applyFilters()">Применить фильтры</button><button class="save-link" onclick="saveCurrentFilter()">＋ Сохранить этот фильтр</button><button class="reset" onclick="resetFilters()">Сбросить параметры</button></aside>
 <div class="overview-info"><div class="info-card"><div class="bigicon">✦</div><h3>Твои фильтры — в одном месте</h3><p>Сохраняй комбинации коллекций и атрибутов, давай им свои названия и возвращайся к ним в любой момент.</p><button class="inline-link" onclick="showPage('favorites')">Перейти в избранное →</button></div><div class="info-card"><div class="bigicon">◈</div><h3>Каталог находок</h3><p>Отдельная лента демонстрационных карточек с коллекцией, атрибутами, номером подарка и ссылкой на профиль владельца.</p><button class="inline-link" onclick="showPage('catalog')">Открыть каталог →</button></div><div class="note">Живая лента see.tg подключается автоматически. Здесь отображаются реальные события улучшения подарков до NFT; для гостевого доступа имена и ID профилей могут быть скрыты.</div></div></div></section>
 <section class="page" id="page-favorites"><div class="page-intro"><h1>Избранное</h1><p>Твои сохранённые поисковые фильтры. Их можно переименовывать, редактировать и удалять.</p></div><div class="section-head"><div><h2>Мои фильтры</h2><p id="favoriteCount">0 сохранено</p></div><span class="micro">LOCAL SAVED</span></div><div class="saved-list" id="savedList"></div></section>
-<section class="page" id="page-catalog"><div class="page-intro"><h1>Недавно улучшенные</h1><p>Глобальная лента реальных Telegram-подарков, которые только что стали коллекционными NFT.</p></div><div class="note" id="feedStatus" style="margin-bottom:14px">Подключаемся к see.tg…</div><div class="toolbar"><div class="search"><span>⌕</span><input id="catalogSearch" placeholder="Поиск по коллекции, атрибутам или владельцу…" oninput="renderCatalog()"></div><select class="sort" id="catalogSort" onchange="renderCatalog()"><option value="new">Сначала новые</option><option value="rare">Сначала редкие</option><option value="name">По коллекции</option></select></div><div class="cards" id="catalogCards"></div><div class="note">Источник событий: see.tg Public API · WebSocket. Подключение гостевое: события доступны без токена, но имена и идентификаторы профилей могут быть замаскированы. При отключении сайта события не накапливаются на нашем сервере.</div></section>
+<section class="page" id="page-catalog"><div class="page-intro"><h1>Недавно улучшенные</h1><p>Глобальная лента реальных Telegram-подарков, которые только что стали коллекционными NFT.</p></div><div class="note" id="feedStatus" style="margin-bottom:14px">Подключаемся к see.tg…</div><div class="micro" style="margin:8px 2px 0;color:#aab5df">Источник событий: <a href="https://see.tg" target="_blank" rel="noopener" style="color:#c9caff">see.tg</a> · события показываются только во время активного подключения и не архивируются.</div><div class="toolbar"><div class="search"><span>⌕</span><input id="catalogSearch" placeholder="Поиск по коллекции, атрибутам или владельцу…" oninput="renderCatalog()"></div><select class="sort" id="catalogSort" onchange="renderCatalog()"><option value="new">Сначала новые</option><option value="rare">Сначала редкие</option><option value="name">По коллекции</option></select></div><div class="cards" id="catalogCards"></div><div class="note">Источник событий: see.tg Public API · WebSocket. Подключение гостевое: события доступны без токена, но имена и идентификаторы профилей могут быть замаскированы. При отключении сайта события не накапливаются на нашем сервере.</div></section>
 <section class="page" id="page-settings"><div class="page-intro"><h1>Настройки</h1><p>Параметры интерфейса и информация о текущей версии.</p></div><div class="settings-grid"><div class="setting"><h3>Вид интерфейса</h3><p>Тёмная тема с графитовой основой и золотыми акцентами.</p></div><div class="setting"><h3>Хранение фильтров</h3><p>Сохранённые фильтры пока хранятся в браузере на этом устройстве.</p></div><div class="setting"><h3>Подключение Telegram</h3><p id="tgStatus">Открыто вне Telegram Web App.</p></div><div class="setting"><h3>Версия</h3><p>Gift Radar · UI Preview 2.0</p></div></div><div class="note">Реальная синхронизация между устройствами и источник обновлений будут подключаться отдельно. Данные каталога: thanks to @GiftChangesAPI for this API.</div></section>
 </div>
 <div class="bottom"><nav class="nav"><button class="active" data-page="overview" onclick="showPage('overview')"><span>⌂</span>Обзор</button><button data-page="favorites" onclick="showPage('favorites')"><span>▤</span>Избранное</button><button data-page="catalog" onclick="showPage('catalog')"><span>✦</span>Каталог</button><button data-page="settings" onclick="showPage('settings')"><span>⚙</span>Настройки</button></nav></div><div class="toast" id="toast"></div>
@@ -117,15 +117,15 @@ function renderSaved(){const all=getSaved(),box=document.getElementById('savedLi
 let liveUpgradeEvents=[];
 let liveFeedLoaded=false;
 let liveSocket=null, reconnectTimer=null, reconnectDelay=1500, feedConnected=false;
-const FEED_STORE='giftRadarSeeTgNewEventsV1';
+const FEED_SOURCE='see.tg';
 function eventDate(v){const d=new Date(v||Date.now());return Number.isNaN(d.getTime())?'Время неизвестно':d.toLocaleString('ru-RU')}
 function feedStatus(message,kind='info'){
   const el=document.getElementById('feedStatus');if(!el)return;
   el.textContent=message;
   el.style.borderColor=kind==='ok'?'#3b9b78':kind==='bad'?'#b45b70':'#46558c';
 }
-function restoreFeed(){try{const a=JSON.parse(localStorage.getItem(FEED_STORE)||'[]');if(Array.isArray(a))liveUpgradeEvents=a.slice(0,500)}catch{liveUpgradeEvents=[]}}
-function persistFeed(){try{localStorage.setItem(FEED_STORE,JSON.stringify(liveUpgradeEvents.slice(0,500)))}catch(e){console.warn('Feed storage unavailable',e)}}
+function restoreFeed(){liveUpgradeEvents=[]}
+function persistFeed(){/* Live events are intentionally kept in memory only; no bulk archive is created. */}
 function normalizeUpgradeEvent(msg){
   const e=msg?.event==='new'?msg:(msg?.data?.event==='new'?msg.data:null);
   if(!e)return null;
@@ -142,12 +142,12 @@ function addUpgradeEvent(msg){
 function scheduleReconnect(){if(reconnectTimer)return;feedConnected=false;reconnectTimer=setTimeout(()=>{reconnectTimer=null;connectUpgradeFeed()},reconnectDelay);reconnectDelay=Math.min(Math.round(reconnectDelay*1.7),30000)}
 function connectUpgradeFeed(){
   if(liveSocket && (liveSocket.readyState===WebSocket.OPEN||liveSocket.readyState===WebSocket.CONNECTING))return;
-  feedStatus('Подключаемся к глобальной ленте see.tg…');
+  feedStatus('Подключаемся к live-ленте see.tg…');
   try{liveSocket=new WebSocket('wss://live.see.tg/v1/ws')}catch(err){feedStatus('Не удалось создать WebSocket. Повторяем подключение…','bad');scheduleReconnect();return}
   liveSocket.addEventListener('open',()=>{
     feedConnected=true;reconnectDelay=1500;
     liveSocket.send(JSON.stringify({type:'subscribe',events:['new']}));
-    feedStatus('● LIVE · подключено к see.tg · ловим новые апгрейды','ok');
+    feedStatus('● LIVE · see.tg · новые апгрейды в реальном времени','ok');
   });
   liveSocket.addEventListener('message',ev=>{
     let msg;try{msg=JSON.parse(ev.data)}catch{return}
@@ -159,7 +159,7 @@ function connectUpgradeFeed(){
   liveSocket.addEventListener('close',()=>{feedConnected=false;feedStatus('Соединение прервано. Автоматически переподключаемся…','bad');scheduleReconnect()});
   liveSocket.addEventListener('error',()=>{feedStatus('Ошибка соединения с see.tg. Переподключаемся…','bad');try{liveSocket.close()}catch{}});
 }
-function loadUpgradeFeed(){restoreFeed();liveFeedLoaded=true;renderCatalog();connectUpgradeFeed()}
+function loadUpgradeFeed(){liveUpgradeEvents=[];liveFeedLoaded=true;renderCatalog();connectUpgradeFeed()}
 function renderCatalog(){
   const q=(document.getElementById('catalogSearch')?.value||'').toLowerCase();
   const box=document.getElementById('catalogCards');if(!box)return;
@@ -168,7 +168,7 @@ function renderCatalog(){
   if(sort==='name')list.sort((a,b)=>String(a.gift?.title||'').localeCompare(String(b.gift?.title||'')));
   else list.sort((a,b)=>new Date(b.at)-new Date(a.at));
   box.innerHTML='';
-  if(!list.length){box.innerHTML='<div class="empty">'+(feedConnected?'Пока не поступало новых апгрейдов. Оставь страницу открытой — новые события появятся автоматически.':(liveFeedLoaded?'Новых событий пока нет. Лента подключается автоматически; оставь страницу открытой.':'Подключаемся к ленте…'))+'</div>';return}
+  if(!list.length){box.innerHTML='<div class="empty">'+(feedConnected?'Пока не поступало новых апгрейдов. Оставь страницу открытой — новые события появятся автоматически.':(liveFeedLoaded?'Новых событий пока нет. События появляются после подключения; оставь страницу открытой.':'Подключаемся к ленте…'))+'</div>';return}
   list.forEach(e=>{
     const g=e.gift||{};const card=document.createElement('article');card.className='gift-card';
     const attrs=[g.model&&('Модель: '+g.model),g.backdrop&&('Фон: '+g.backdrop),g.pattern&&('Символ: '+g.pattern)].filter(Boolean).join(' · ')||'Коллекционный подарок Telegram';
