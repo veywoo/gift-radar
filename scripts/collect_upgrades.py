@@ -25,7 +25,7 @@ def now_iso() -> str:
 
 
 def normalize(s: str) -> str:
-    return re.sub(r"\\s+", " ", s).strip()
+    return re.sub(r"\s+", " ", s).strip()
 
 
 def event_nodes(soup: BeautifulSoup):
@@ -65,11 +65,11 @@ def event_nodes(soup: BeautifulSoup):
 
 
 def parse_row(raw: str, observed_at: str):
-    m = re.search(r"(?P<gift>[A-Za-z][A-Za-z0-9'’ .-]{1,55}?)\\s*#(?P<num>\\d{1,9})(?P<left>.*?)→(?P<right>.*)", raw)
+    m = re.search(r"(?P<gift>[A-Za-z][A-Za-z0-9'’ .-]{1,55}?)\s*#(?P<num>\d{1,9})(?P<left>.*?)→(?P<right>.*)", raw)
     if not m:
         return None
     right = normalize(m.group("right"))
-    right = re.split(r"\\b(?:just now|\\d+\\s*(?:sec|min|hour|day)s? ago|now)\\b|только что|\\d+\\s*(?:сек|мин|час|дн).*?назад", right, maxsplit=1, flags=re.I)[0].strip(" ·|—-")
+    right = re.split(r"\b(?:just now|\d+\s*(?:sec|min|hour|day)s? ago|now)\b|только что|\d+\s*(?:сек|мин|час|дн).*?назад", right, maxsplit=1, flags=re.I)[0].strip(" ·|—-")
     left = normalize(m.group("left")).strip(" ·|—-")
     actor = right
     if not actor:
@@ -123,7 +123,7 @@ def main():
         "coverage_note": "Collected observations begin when this scheduled collector is enabled; source page currently exposes a short live list.",
         "events": events,
     }
-    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Parsed {len(parsed)} live rows; retained {len(events)} observations for 36h.")
 
 
