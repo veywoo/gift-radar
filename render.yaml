@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: gift-radar-mtproto
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./collector/Dockerfile
+    dockerContext: ./collector
+    healthCheckPath: /health
+    envVars:
+      - key: API_ID
+        sync: false
+      - key: API_HASH
+        sync: false
+      - key: TELEGRAM_SESSION
+        sync: false
+      - key: WATCH_ALL_DIALOGS
+        value: "true"
+      - key: DATABASE_PATH
+        value: /data/upgrades.sqlite3
+      - key: TELEGRAM_SESSION_FILE
+        value: /data/telegram.session
+      - key: CORS_ORIGINS
+        value: https://veywoo.github.io
+    disk:
+      name: gift-radar-data
+      mountPath: /data
+      sizeGB: 1
