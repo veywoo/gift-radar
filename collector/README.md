@@ -5,7 +5,7 @@ Self-hosted Telegram MTProto listener and JSON API. It records only MessageActio
 ## Coverage limitation
 This is not a global Telegram feed. MTProto only delivers messages visible to the Telegram account whose session is connected. WATCH_ALL_DIALOGS=true monitors all dialogs visible to that account; WATCH_DIALOGS can restrict collection to selected usernames or numeric peer IDs.
 
-A username is shown only when Telegram attributes the service message to a resolvable user. Private/hidden events or events attributed to a channel may not expose an individual username. The action.from_id field is the original gift sender, not necessarily the person who performed/paid for the upgrade, so it is never mislabeled as the upgrader.
+Important: the MTProto MessageActionStarGiftUnique payload contains the original gift sender (from_id) and recipient (peer), but no dedicated field identifying the person who initiated/paid for the upgrade. The service-message sender is not safe to treat as the upgrader. Therefore this first backend version records the actual upgrade event and gift number, but leaves upgrader blank rather than displaying a potentially wrong username. A reliable username requires a separately verified source or a Telegram update context that unambiguously identifies the actor.
 
 On startup the collector backfills up to 36 hours of service-message history, up to 500 latest messages per accessible dialog, then listens continuously. SQLite retains only the latest 36 hours.
 
