@@ -61,7 +61,7 @@ def parse_gift(g):
     return title,num," · ".join(dict.fromkeys(attrs))
 
 def is_real_upgrade(action):
-    return action is not None and action.__class__.__name__=="MessageActionStarGiftUnique" and bool(get(action,"upgrade",default=False))
+    return (action is not None and action.__class__.__name__=="MessageActionStarGiftUnique" and bool(get(action,"upgrade",default=False)) and not bool(get(action,"craft",default=False)) and not bool(get(action,"refunded",default=False)) and not bool(get(action,"transferred",default=False)) and not bool(get(action,"assigned",default=False)) and not bool(get(action,"from_offer",default=False)))
 
 async def identity(entity):
     if not entity: return None,None
@@ -102,7 +102,7 @@ async def handle_message(m):
     store({"id":f"mtproto:{chat_id}:{get(m,'id',default=0)}","gift":title,"number":num,
       "details":details,"upgrader":username,"upgrader_name":display,"chat":chat,"chat_id":chat_id,
       "observed_at":stamp,"source_message_id":get(m,"id"),
-      "actor_source":"service_message_sender" if username or display else "unresolved"})
+      "actor_source":"not_exposed_by_upgrade_action"})
     log.info("Recorded upgrade %s #%s actor=%s",title,num,username or display or "unknown")
 
 async def selected_dialogs():
