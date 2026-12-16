@@ -107,13 +107,27 @@ def main():
 
     by_id = {}
     cutoff = datetime.now(UTC) - timedelta(hours=36)
-    for event in list(old.get("events", [])) + parsed:
+    # Preserve the first-seen timestamp for already-known gift numbers. Otherwise
+    # a row that remains on the source page would look perpetually new.
+    for event in old.get("events", []):
         try:
             stamp = datetime.fromisoformat(event["observed_at"].replace("Z", "+00:00"))
         except Exception:
             continue
         if stamp >= cutoff:
             by_id[event["id"]] = event
+    new_count = 0
+    for event in parsed:
+        try:
+            stamp = datetime.fromisoformat(event["observed_at"].replace("Z", "+00:00"))
+        except Exception:
+            continue
+        if stamp >= cutoff and event["id"] not in by_id:
+            by_id[event["id"]] = event
+            new_count += 1
+    if new_count == 0:
+        print(f"No new upgrades. Retained {len(by_id)} observations.")
+        return
 
     events = sorted(by_id.values(), key=lambda e: e["observed_at"], reverse=True)
     payload = {
