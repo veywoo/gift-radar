@@ -74,7 +74,7 @@ def store(row):
         c.execute("""INSERT OR IGNORE INTO upgrades
         (id,gift,number,details,upgrader,upgrader_name,chat,chat_id,observed_at,source_message_id,actor_source)
         VALUES(:id,:gift,:number,:details,:upgrader,:upgrader_name,:chat,:chat_id,:observed_at,:source_message_id,:actor_source)""",row)
-        c.execute("DELETE FROM upgrades WHERE observed_at < ?",(iso(now()-timedelta(hours=36)),))
+        c.execute("DELETE FROM upgrades WHERE observed_at < ?",(iso(now()-timedelta(hours=64)),))
 
 async def handle_message(m):
     action=get(m,"action")
@@ -117,7 +117,7 @@ async def selected_dialogs():
 async def backfill():
     selected=await selected_dialogs()
     if selected==set(): return
-    cutoff=now()-timedelta(hours=36)
+    cutoff=now()-timedelta(hours=64)
     async for d in client.iter_dialogs():
         if selected is not None and int(d.id) not in selected: continue
         try:
@@ -152,13 +152,13 @@ app=FastAPI(title="Gift Radar MTProto Collector",version="1.0.0",lifespan=lifesp
 app.add_middleware(CORSMiddleware,allow_origins=ORIGINS if ORIGINS!=["*"] else ["*"],allow_credentials=False,allow_methods=["GET"],allow_headers=["*"])
 
 @app.get("/")
-def root(): return {"service":"Gift Radar MTProto Collector","health":"/health","feed":"/api/upgrades?hours=36"}
+def root(): return {"service":"Gift Radar MTProto Collector","health":"/health","feed":"/api/upgrades?hours=64"}
 @app.get("/health")
 def health():
     return {"ok":True,"collector_connected":bool(client and client.is_connected()),"started_at":started_at,
       "watch_mode":"selected" if WATCH_DIALOGS else ("all_accessible_dialogs" if WATCH_ALL else "none")}
 @app.get("/api/upgrades")
-def upgrades(hours:int=Query(default=36,ge=1,le=36),limit:int=Query(default=5000,ge=1,le=10000)):
+def upgrades(hours:int=Query(default=64,ge=1,le=64),limit:int=Query(default=5000,ge=1,le=10000)):
     cutoff=iso(now()-timedelta(hours=hours))
     with db() as c:
         rows=c.execute("""SELECT id,gift,number,details,upgrader,upgrader_name,chat,chat_id,
