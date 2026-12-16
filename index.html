@@ -164,6 +164,7 @@ async function loadCollectedUpgrades(){
     renderCatalog();
   }
 }
+loadCollectedUpgrades();
 updateSavedMetric();
 // Subtle falling snow: decorative only, with no interaction blocking.
 (()=>{const canvas=document.getElementById('snow-layer');if(!canvas)return;const ctx=canvas.getContext('2d');let w=0,h=0,flakes=[];const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduced)return;function resize(){const dpr=Math.min(window.devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);flakes=Array.from({length:Math.min(105,Math.floor(w/11))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.2+.6,v:Math.random()*1.05+.35,drift:(Math.random()-.5)*.55,a:Math.random()*.55+.2,phase:Math.random()*6.28}))}function frame(){ctx.clearRect(0,0,w,h);for(const f of flakes){f.phase+=.008;f.y+=f.v;f.x+=f.drift+Math.sin(f.phase)*.25;if(f.y>h+5){f.y=-5;f.x=Math.random()*w}if(f.x>w+5)f.x=-5;if(f.x< -5)f.x=w+5;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fillStyle='rgba(239,244,255,'+f.a+')';ctx.fill()}requestAnimationFrame(frame)}addEventListener('resize',resize,{passive:true});resize();frame()})();
